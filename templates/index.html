@@ -63,7 +63,8 @@
                 <h2>Expenses</h2>
                 <ul class="expense-list" id="expense-list">
                     {% for expense in expenses %}
-                        <li data-id="{{ expense.id }}" data-amount="{{ expense.amount }}" data-category="{{ expense.category }}" data-item="{{ expense.item }}">
+                        <li data-id="{{ expense.id }}" data-amount="{{ expense.amount }}" data-category="{{ expense.category }}" data-item="{{ expense.item }}" data-delete-url="{{ url_for('delete', expense_id=expense.id) }}">
+                            <div class="swipe-bg"><span class="swipe-pill">Delete</span></div>
                             <div class="swipe-row">
                                 <div class="expense-item">
                                     <span>{{ expense.item }}</span>
@@ -71,9 +72,6 @@
                                 </div>
                                 <span class="category">{{ expense.category }}</span>
                                 <span class="date">{{ expense.get("date", "unknown") }}</span>
-                                <form class="delete-form" method="post" action="{{ url_for('delete', expense_id=expense.id) }}">
-                                    <button class="delete-btn" type="submit">Delete</button>
-                                </form>
                             </div>
                         </li>
                     {% else %}

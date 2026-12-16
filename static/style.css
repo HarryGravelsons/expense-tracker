@@ -216,6 +216,7 @@ li:last-child {
 }
 
 .expense-list li {
+    position: relative;
     padding: 0;
     overflow: hidden;
     transition: max-height 0.25s ease, opacity 0.25s ease, border-color 0.25s ease;
@@ -234,8 +235,43 @@ li:last-child {
     overflow: visible;
 }
 
+.swipe-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    pointer-events: none;
+}
+
+.swipe-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    height: 32px;
+    width: 0;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--danger);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.85em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: width 0.2s ease, opacity 0.2s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swipe-pill.ready {
+    background: #ff3b30;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
 .swipe-row {
+    position: relative;
     width: 100%;
+    background: var(--surface);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -270,25 +306,6 @@ li:last-child {
     border-radius: 8px;
     margin-bottom: 16px;
     font-size: 0.9em;
-}
-
-.delete-form {
-    display: inline;
-    margin-left: auto;
-}
-
-button.delete-btn {
-    font-size: 0.8em;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: none;
-    border: 1px solid var(--danger);
-    color: var(--danger);
-    cursor: pointer;
-}
-
-button.delete-btn:hover {
-    background: var(--danger-bg);
 }
 
 .toast {

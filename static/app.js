@@ -1,5 +1,7 @@
 const UNDO_SECONDS = 5;
 const SWIPE_THRESHOLD = 80;
+const SWIPE_MAX_DRAG = 150;
+const PILL_MAX_WIDTH = 72;
 
 const pendingDeletes = {};
 let lastPendingId = null;
@@ -31,6 +33,17 @@ function hideUndoToast() {
     document.getElementById("undo-toast").classList.remove("visible");
 }
 
+function resetSwipeVisuals(li) {
+    const row = li.querySelector(".swipe-row");
+    const pill = li.querySelector(".swipe-pill");
+    row.style.transition = "";
+    row.style.transform = "";
+    pill.style.transition = "";
+    pill.style.width = "";
+    pill.style.opacity = "";
+    pill.classList.remove("ready");
+}
+
 function removeExpense(li) {
     const id = li.dataset.id;
     if (pendingDeletes[id]) {
@@ -39,7 +52,7 @@ function removeExpense(li) {
 
     const amount = parseFloat(li.dataset.amount);
     const category = li.dataset.category;
-    const deleteUrl = li.querySelector(".delete-form").getAttribute("action");
+    const deleteUrl = li.dataset.deleteUrl;
 
     li.classList.add("removing");
     adjustTotals(category, amount, -1);
@@ -77,20 +90,14 @@ function undoDelete() {
     }
     clearTimeout(entry.timeoutId);
     entry.li.classList.remove("removing");
+    resetSwipeVisuals(entry.li);
     adjustTotals(entry.li.dataset.category, parseFloat(entry.li.dataset.amount), 1);
     delete pendingDeletes[lastPendingId];
     lastPendingId = null;
     hideUndoToast();
 }
 
-function initDeleteButtons() {
-    document.querySelectorAll(".expense-list .delete-form").forEach(function (form) {
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-            removeExpense(form.closest("li"));
-        });
-    });
-
+function initUndoButton() {
     const undoButton = document.getElementById("undo-btn");
     if (undoButton) {
         undoButton.addEventListener("click", undoDelete);
@@ -98,62 +105,102 @@ function initDeleteButtons() {
 }
 
 function initSwipe() {
-    document.querySelectorAll(".expense-list .swipe-row").forEach(function (row) {
+    document.querySelectorAll(".expense-list li[data-id]").forEach(function (li) {
+        const row = li.querySelector(".swipe-row");
+        const pill = li.querySelector(".swipe-pill");
+
         let startX = 0;
         let startY = 0;
         let dragging = false;
         let horizontal = false;
 
-        row.addEventListener("touchstart", function (event) {
-            startX = event.touches[0].clientX;
-            startY = event.touches[0].clientY;
+        function handleStart(x, y) {
+            startX = x;
+            startY = y;
             dragging = true;
             horizontal = false;
             row.style.transition = "none";
-        });
+            pill.style.transition = "none";
+        }
 
-        row.addEventListener(
-            "touchmove",
-            function (event) {
-                if (!dragging) {
-                    return;
+        function handleMove(x, y) {
+            if (!dragging) {
+                return false;
+            }
+            const deltaX = x - startX;
+            const deltaY = y - startY;
+
+            if (!horizontal) {
+                if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
+                    return false;
                 }
-                const deltaX = event.touches[0].clientX - startX;
-                const deltaY = event.touches[0].clientY - startY;
-
+                horizontal = Math.abs(deltaX) > Math.abs(deltaY);
                 if (!horizontal) {
-                    if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
-                        return;
-                    }
-                    horizontal = Math.abs(deltaX) > Math.abs(deltaY);
-                    if (!horizontal) {
-                        dragging = false;
-                        return;
-                    }
+                    dragging = false;
+                    return false;
                 }
+            }
 
-                event.preventDefault();
-                const clamped = Math.max(Math.min(deltaX, 0), -150);
-                row.style.transform = "translateX(" + clamped + "px)";
-            },
-            { passive: false }
-        );
+            const clamped = Math.max(Math.min(deltaX, 0), -SWIPE_MAX_DRAG);
+            row.style.transform = "translateX(" + clamped + "px)";
 
-        row.addEventListener("touchend", function () {
+            const progress = Math.min(Math.abs(clamped) / SWIPE_THRESHOLD, 1);
+            pill.style.width = progress * PILL_MAX_WIDTH + "px";
+            pill.style.opacity = String(progress);
+            pill.classList.toggle("ready", progress >= 1);
+
+            return true;
+        }
+
+        function handleEnd() {
             if (!dragging) {
                 return;
             }
             dragging = false;
             row.style.transition = "";
+            pill.style.transition = "";
 
             const match = /translateX\((-?\d+(\.\d+)?)px\)/.exec(row.style.transform);
             const finalX = match ? parseFloat(match[1]) : 0;
 
-            if (horizontal && finalX <= -SWIPE_THRESHOLD) {
-                removeExpense(row.closest("li"));
+            if (horizontal && Math.abs(finalX) >= SWIPE_THRESHOLD) {
+                removeExpense(li);
             } else {
-                row.style.transform = "";
+                resetSwipeVisuals(li);
             }
+        }
+
+        row.addEventListener("touchstart", function (event) {
+            handleStart(event.touches[0].clientX, event.touches[0].clientY);
+        });
+
+        row.addEventListener(
+            "touchmove",
+            function (event) {
+                if (handleMove(event.touches[0].clientX, event.touches[0].clientY)) {
+                    event.preventDefault();
+                }
+            },
+            { passive: false }
+        );
+
+        row.addEventListener("touchend", handleEnd);
+
+        row.addEventListener("mousedown", function (event) {
+            handleStart(event.clientX, event.clientY);
+            event.preventDefault();
+
+            function onMouseMove(moveEvent) {
+                handleMove(moveEvent.clientX, moveEvent.clientY);
+            }
+            function onMouseUp() {
+                document.removeEventListener("mousemove", onMouseMove);
+                document.removeEventListener("mouseup", onMouseUp);
+                handleEnd();
+            }
+
+            document.addEventListener("mousemove", onMouseMove);
+            document.addEventListener("mouseup", onMouseUp);
         });
     });
 }
@@ -196,6 +243,6 @@ function initTabs() {
 
 document.addEventListener("DOMContentLoaded", function () {
     initTabs();
-    initDeleteButtons();
+    initUndoButton();
     initSwipe();
 });
