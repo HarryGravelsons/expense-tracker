@@ -40,6 +40,13 @@ def add():
     return redirect(url_for("index"))
 
 
+@app.route("/delete/<int:expense_id>", methods=["POST"])
+def delete(expense_id):
+    """Delete one expense by its id and redirect back to the list."""
+    tracker.delete_expense_row(expense_id)
+    return redirect(url_for("index"))
+
+
 if __name__ == "__main__":
     if "phone" in sys.argv:
         # Visible to other devices on the same Wi-Fi. Debug must stay off here.

@@ -41,6 +41,18 @@
             padding: 10px;
             margin-bottom: 12px;
         }
+        .delete-form {
+            display: inline;
+        }
+        .delete-btn {
+            font-size: 0.85em;
+            padding: 4px 8px;
+            margin-left: 8px;
+            background: #fff;
+            border: 1px solid #c00;
+            color: #c00;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -74,6 +86,9 @@
                 <br>
                 <span class="category">{{ expense.category }}</span>
                 <span class="date">{{ expense.get("date", "unknown") }}</span>
+                <form class="delete-form" method="post" action="{{ url_for('delete', expense_id=expense.id) }}">
+                    <button class="delete-btn" type="submit">Delete</button>
+                </form>
             </li>
         {% else %}
             <li>No expenses yet.</li>
