@@ -75,8 +75,10 @@ def add():
 
 @app.route("/delete/<int:expense_id>", methods=["POST"])
 def delete(expense_id):
-    """Delete one expense by its id and redirect back to the list."""
+    """Delete one expense by its id, then respond for either the swipe/button JavaScript or a plain form post."""
     tracker.delete_expense_row(expense_id)
+    if request.headers.get("Accept") == "application/json":
+        return {"status": "ok"}
     return redirect(url_for("index"))
 
 

@@ -28,47 +28,68 @@
             <div class="flash">{{ message }}</div>
         {% endfor %}
 
-        <div class="card">
-            <h2>Add expense</h2>
-            <form method="post" action="{{ url_for('add') }}">
-                <input type="text" name="item" placeholder="What did you buy?" required>
-                <input type="text" name="category" placeholder="Category" required>
-                <input type="text" name="amount" placeholder="Amount (£)" required>
-                <button type="submit">Save</button>
-            </form>
+        <div class="tabs">
+            <button type="button" class="tab-btn" data-tab="add">Add</button>
+            <button type="button" class="tab-btn active" data-tab="summary">Summary</button>
         </div>
 
-        <div class="card">
-            <h2>Totals</h2>
-            <p class="total-amount">£{{ "%.2f"|format(total) }}</p>
-            <ul class="breakdown">
-                {% for category, amount in breakdown.items() %}
-                    <li><span>{{ category }}</span><span>£{{ "%.2f"|format(amount) }}</span></li>
-                {% endfor %}
-            </ul>
-        </div>
+        <section class="tab-panel" data-tab-panel="add">
+            <div class="card">
+                <h2>Add expense</h2>
+                <form method="post" action="{{ url_for('add') }}">
+                    <input type="text" name="item" placeholder="What did you buy?" required>
+                    <input type="text" name="category" placeholder="Category" required>
+                    <input type="text" name="amount" placeholder="Amount (£)" required>
+                    <button type="submit">Save</button>
+                </form>
+            </div>
+        </section>
 
-        <div class="card">
-            <h2>Expenses</h2>
-            <ul>
-                {% for expense in expenses %}
-                    <li>
-                        <div class="expense-item">
-                            <span>{{ expense.item }}</span>
-                            <span>£{{ "%.2f"|format(expense.amount) }}</span>
-                        </div>
-                        <span class="category">{{ expense.category }}</span>
-                        <span class="date">{{ expense.get("date", "unknown") }}</span>
-                        <form class="delete-form" method="post" action="{{ url_for('delete', expense_id=expense.id) }}">
-                            <button class="delete-btn" type="submit">Delete</button>
-                        </form>
-                    </li>
-                {% else %}
-                    <li>No expenses yet.</li>
-                {% endfor %}
-            </ul>
-        </div>
+        <section class="tab-panel active" data-tab-panel="summary">
+            <div class="card">
+                <h2>Totals</h2>
+                <p class="total-amount" id="total-amount">£{{ "%.2f"|format(total) }}</p>
+                <ul class="breakdown">
+                    {% for category, amount in breakdown.items() %}
+                        <li data-category="{{ category }}">
+                            <span>{{ category }}</span>
+                            <span class="amount">£{{ "%.2f"|format(amount) }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>Expenses</h2>
+                <ul class="expense-list" id="expense-list">
+                    {% for expense in expenses %}
+                        <li data-id="{{ expense.id }}" data-amount="{{ expense.amount }}" data-category="{{ expense.category }}" data-item="{{ expense.item }}">
+                            <div class="swipe-row">
+                                <div class="expense-item">
+                                    <span>{{ expense.item }}</span>
+                                    <span>£{{ "%.2f"|format(expense.amount) }}</span>
+                                </div>
+                                <span class="category">{{ expense.category }}</span>
+                                <span class="date">{{ expense.get("date", "unknown") }}</span>
+                                <form class="delete-form" method="post" action="{{ url_for('delete', expense_id=expense.id) }}">
+                                    <button class="delete-btn" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% else %}
+                        <li class="empty-message">No expenses yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
     </div>
+
+    <div class="toast" id="undo-toast">
+        <span id="undo-message"></span>
+        <button type="button" id="undo-btn">Undo</button>
+    </div>
+
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
