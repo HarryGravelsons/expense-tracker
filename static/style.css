@@ -1,0 +1,227 @@
+:root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --text: #1a1a1a;
+    --muted: #666666;
+    --border: #e2e2e5;
+    --accent: #7c3aed;
+    --accent-hover: #6d28d9;
+    --accent-ring: rgba(124, 58, 237, 0.25);
+    --danger: #c0272d;
+    --danger-bg: #fdeeee;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme="dark"] {
+    --bg: #121214;
+    --surface: #1e1e21;
+    --text: #ececec;
+    --muted: #a0a0a6;
+    --border: #333338;
+    --accent: #a78bfa;
+    --accent-hover: #c4b5fd;
+    --accent-ring: rgba(167, 139, 250, 0.3);
+    --danger: #ff6b6b;
+    --danger-bg: #3a1f20;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #121214;
+        --surface: #1e1e21;
+        --text: #ececec;
+        --muted: #a0a0a6;
+        --border: #333338;
+        --accent: #a78bfa;
+        --accent-hover: #c4b5fd;
+        --accent-ring: rgba(167, 139, 250, 0.3);
+        --danger: #ff6b6b;
+        --danger-bg: #3a1f20;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 16px;
+}
+
+.page {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+h1 {
+    font-size: 1.6em;
+    margin: 0;
+}
+
+h2 {
+    font-size: 0.8em;
+    margin: 0 0 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+
+.theme-toggle {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.85em;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent);
+}
+
+.meta {
+    color: var(--muted);
+    font-size: 0.9em;
+    margin: 4px 0 24px;
+}
+
+.meta a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.meta a:hover {
+    text-decoration: underline;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input {
+    font-size: 1em;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+button[type="submit"] {
+    font-size: 1em;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button[type="submit"]:hover {
+    background: var(--accent-hover);
+}
+
+.total-amount {
+    font-size: 1.6em;
+    font-weight: 700;
+    margin: 0 0 16px;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+}
+
+li:last-child {
+    border-bottom: none;
+}
+
+.breakdown li {
+    justify-content: space-between;
+    padding: 8px 0;
+}
+
+.expense-item {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+}
+
+.category, .date {
+    color: var(--muted);
+    font-size: 0.85em;
+}
+
+.flash {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.9em;
+}
+
+.delete-form {
+    display: inline;
+    margin-left: auto;
+}
+
+.delete-btn {
+    font-size: 0.8em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: none;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: var(--danger-bg);
+}

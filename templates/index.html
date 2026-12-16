@@ -4,96 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Expense Tracker</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 16px;
+    <script>
+        try {
+            var savedTheme = localStorage.getItem("theme");
+            if (savedTheme === "dark" || savedTheme === "light") {
+                document.documentElement.setAttribute("data-theme", savedTheme);
+            }
+        } catch (error) {
+            // Storage can be unavailable (e.g. private browsing); falls back to the system theme.
         }
-        h1, h2 {
-            margin-top: 24px;
-        }
-        ul {
-            list-style: none;
-            padding: 0;
-        }
-        li {
-            padding: 8px 0;
-            border-bottom: 1px solid #ddd;
-        }
-        .date, .category {
-            color: #666;
-            font-size: 0.9em;
-        }
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        input, button {
-            font-size: 1.1em;
-            padding: 10px;
-        }
-        .flash {
-            background: #fee;
-            border: 1px solid #c00;
-            padding: 10px;
-            margin-bottom: 12px;
-        }
-        .delete-form {
-            display: inline;
-        }
-        .delete-btn {
-            font-size: 0.85em;
-            padding: 4px 8px;
-            margin-left: 8px;
-            background: #fff;
-            border: 1px solid #c00;
-            color: #c00;
-            cursor: pointer;
-        }
-    </style>
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Expense Tracker</h1>
-    <p class="date">Logged in as {{ username }} &middot; <a href="{{ url_for('logout') }}">Log out</a></p>
+    <div class="page">
+        <div class="top-bar">
+            <h1>Expense Tracker</h1>
+            <button type="button" class="theme-toggle">Dark mode</button>
+        </div>
+        <p class="meta">Logged in as {{ username }} &middot; <a href="{{ url_for('logout') }}">Log out</a></p>
 
-    {% for message in get_flashed_messages() %}
-        <div class="flash">{{ message }}</div>
-    {% endfor %}
-
-    <h2>Add expense</h2>
-    <form method="post" action="{{ url_for('add') }}">
-        <input type="text" name="item" placeholder="What did you buy?" required>
-        <input type="text" name="category" placeholder="Category" required>
-        <input type="text" name="amount" placeholder="Amount (£)" required>
-        <button type="submit">Save</button>
-    </form>
-
-    <h2>Totals</h2>
-    <p>Total spent: £{{ "%.2f"|format(total) }}</p>
-    <ul>
-        {% for category, amount in breakdown.items() %}
-            <li>{{ category }}: £{{ "%.2f"|format(amount) }}</li>
+        {% for message in get_flashed_messages() %}
+            <div class="flash">{{ message }}</div>
         {% endfor %}
-    </ul>
 
-    <h2>Expenses</h2>
-    <ul>
-        {% for expense in expenses %}
-            <li>
-                {{ expense.item }} &mdash; £{{ "%.2f"|format(expense.amount) }}
-                <br>
-                <span class="category">{{ expense.category }}</span>
-                <span class="date">{{ expense.get("date", "unknown") }}</span>
-                <form class="delete-form" method="post" action="{{ url_for('delete', expense_id=expense.id) }}">
-                    <button class="delete-btn" type="submit">Delete</button>
-                </form>
-            </li>
-        {% else %}
-            <li>No expenses yet.</li>
-        {% endfor %}
-    </ul>
+        <div class="card">
+            <h2>Add expense</h2>
+            <form method="post" action="{{ url_for('add') }}">
+                <input type="text" name="item" placeholder="What did you buy?" required>
+                <input type="text" name="category" placeholder="Category" required>
+                <input type="text" name="amount" placeholder="Amount (£)" required>
+                <button type="submit">Save</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Totals</h2>
+            <p class="total-amount">£{{ "%.2f"|format(total) }}</p>
+            <ul class="breakdown">
+                {% for category, amount in breakdown.items() %}
+                    <li><span>{{ category }}</span><span>£{{ "%.2f"|format(amount) }}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Expenses</h2>
+            <ul>
+                {% for expense in expenses %}
+                    <li>
+                        <div class="expense-item">
+                            <span>{{ expense.item }}</span>
+                            <span>£{{ "%.2f"|format(expense.amount) }}</span>
+                        </div>
+                        <span class="category">{{ expense.category }}</span>
+                        <span class="date">{{ expense.get("date", "unknown") }}</span>
+                        <form class="delete-form" method="post" action="{{ url_for('delete', expense_id=expense.id) }}">
+                            <button class="delete-btn" type="submit">Delete</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li>No expenses yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </body>
 </html>
