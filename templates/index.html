@@ -31,6 +31,7 @@
         <div class="tabs">
             <button type="button" class="tab-btn" data-tab="add">Add</button>
             <button type="button" class="tab-btn active" data-tab="summary">Summary</button>
+            <button type="button" class="tab-btn" data-tab="month">Month</button>
         </div>
 
         <section class="tab-panel" data-tab-panel="add">
@@ -40,6 +41,7 @@
                     <input type="text" name="item" placeholder="What did you buy?" required>
                     <input type="text" name="category" placeholder="Category" required>
                     <input type="text" name="amount" placeholder="Amount (£)" required>
+                    <input type="date" name="date" value="{{ today }}" required>
                     <button type="submit">Save</button>
                 </form>
             </div>
@@ -78,6 +80,34 @@
                         <li class="empty-message">No expenses yet.</li>
                     {% endfor %}
                 </ul>
+            </div>
+        </section>
+
+        <section class="tab-panel" data-tab-panel="month">
+            <div class="card">
+                <h2>Monthly breakdown</h2>
+                <form method="get" action="{{ url_for('index') }}">
+                    <input type="month" name="month" id="month-input" value="{{ month }}">
+                </form>
+
+                {% if month_expenses %}
+                    <p class="total-amount">£{{ "%.2f"|format(month_total) }}</p>
+                    <div class="pie-chart" style="background: conic-gradient({% for slice in month_slices %}{{ slice.color }} {{ "%.4f"|format(slice.start) }}% {{ "%.4f"|format(slice.end) }}%{% if not loop.last %}, {% endif %}{% endfor %});"></div>
+                    <ul class="pie-legend">
+                        {% for slice in month_slices %}
+                            <li>
+                                <span class="swatch" style="background: {{ slice.color }};"></span>
+                                <span>{{ slice.category }}</span>
+                                <span class="amount">£{{ "%.2f"|format(slice.amount) }} ({{ "%.0f"|format(slice.percent) }}%)</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if month_skipped %}
+                        <p class="meta">({{ month_skipped }} expense(s) skipped - no date saved.)</p>
+                    {% endif %}
+                {% else %}
+                    <p>No expenses for this month.</p>
+                {% endif %}
             </div>
         </section>
     </div>

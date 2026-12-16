@@ -241,8 +241,18 @@ function initTabs() {
     });
 }
 
+function initMonthPicker() {
+    const monthInput = document.getElementById("month-input");
+    if (monthInput) {
+        monthInput.addEventListener("change", function () {
+            monthInput.form.submit();
+        });
+    }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     initTabs();
     initUndoButton();
     initSwipe();
+    initMonthPicker();
 });

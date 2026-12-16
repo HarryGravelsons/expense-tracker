@@ -46,8 +46,25 @@ def index():
     expenses = tracker.load_expenses()
     total = tracker.calculate_total(expenses)
     breakdown = tracker.calculate_category_breakdown(expenses)
+
+    month = tracker.parse_month(request.args.get("month", "")) or tracker.current_month()
+    month_expenses, month_skipped = tracker.filter_by_month(expenses, month)
+    month_total = tracker.calculate_total(month_expenses)
+    month_breakdown = tracker.calculate_category_breakdown(month_expenses)
+    month_slices = tracker.build_pie_slices(month_breakdown, month_total)
+
     return render_template(
-        "index.html", expenses=expenses, total=total, breakdown=breakdown, username=auth_config.USERNAME
+        "index.html",
+        expenses=expenses,
+        total=total,
+        breakdown=breakdown,
+        username=auth_config.USERNAME,
+        today=tracker.today_iso(),
+        month=month,
+        month_expenses=month_expenses,
+        month_skipped=month_skipped,
+        month_total=month_total,
+        month_slices=month_slices,
     )
 
 
@@ -69,7 +86,9 @@ def add():
         flash(error)
         return redirect(url_for("index"))
 
-    tracker.insert_expense(tracker.create_expense(item, category, amount))
+    expense_date = tracker.parse_date(request.form.get("date", "")) or tracker.today_iso()
+
+    tracker.insert_expense(tracker.create_expense(item, category, amount, expense_date))
     return redirect(url_for("index"))
 
 

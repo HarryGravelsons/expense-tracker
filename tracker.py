@@ -77,10 +77,26 @@ def ask_text(question):
             return answer
         print("Please enter something.")
 
-def create_expense(item, category, amount):
-    """Build a new expense record with today's date."""
-    today = date.today().isoformat()
-    return {"item": item, "category": category, "amount": amount, "date": today}
+def today_iso():
+    """Return today's date as a 'YYYY-MM-DD' string."""
+    return date.today().isoformat()
+
+def current_month():
+    """Return the current month as a 'YYYY-MM' string."""
+    return today_iso()[:7]
+
+def parse_date(text):
+    """Return a normalized 'YYYY-MM-DD' string, or None if invalid."""
+    try:
+        return date.fromisoformat(text).isoformat()
+    except (ValueError, TypeError):
+        return None
+
+def create_expense(item, category, amount, expense_date=None):
+    """Build a new expense record, defaulting to today's date if none is given."""
+    if expense_date is None:
+        expense_date = today_iso()
+    return {"item": item, "category": category, "amount": amount, "date": expense_date}
 
 def parse_amount(text):
     """Return (amount, error_message). error_message is None if the amount is valid."""
@@ -149,6 +165,25 @@ def calculate_category_breakdown(expenses):
         else:
             totals[category] = expense["amount"]
     return totals
+
+PIE_COLORS = ["#7c3aed", "#f97316", "#10b981", "#ef4444", "#3b82f6", "#eab308", "#ec4899", "#14b8a6"]
+
+def build_pie_slices(breakdown, total):
+    """Return a list of {category, amount, percent, color, start, end} slices for a pie chart."""
+    slices = []
+    position = 0
+    for index, (category, amount) in enumerate(sorted(breakdown.items())):
+        percent = (amount / total * 100) if total else 0
+        slices.append({
+            "category": category,
+            "amount": amount,
+            "percent": percent,
+            "color": PIE_COLORS[index % len(PIE_COLORS)],
+            "start": position,
+            "end": position + percent,
+        })
+        position = position + percent
+    return slices
 
 def show_report():
     """Print all different category expenses, then print the whole total."""

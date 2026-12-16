@@ -50,6 +50,22 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(len(matches), 2)
         self.assertEqual(skipped, 1)
 
+    def test_build_pie_slices(self):
+        """Slices should cover 0-100% between them, in proportion to each category's total."""
+        breakdown = tracker.calculate_category_breakdown(self.expenses)
+        total = tracker.calculate_total(self.expenses)
+        slices = tracker.build_pie_slices(breakdown, total)
+
+        self.assertEqual(len(slices), 2)
+        self.assertEqual(slices[0]["start"], 0)
+        self.assertAlmostEqual(slices[-1]["end"], 100)
+        for first, second in zip(slices, slices[1:]):
+            self.assertAlmostEqual(first["end"], second["start"])
+
+    def test_build_pie_slices_empty(self):
+        """An empty breakdown should produce no slices."""
+        self.assertEqual(tracker.build_pie_slices({}, 0), [])
+
 
 class ParsingTests(unittest.TestCase):
     """Tests for the input-validation functions."""
@@ -83,6 +99,24 @@ class ParsingTests(unittest.TestCase):
     def test_parse_month_invalid_month_number(self):
         """A month number outside 1-12 should be rejected."""
         self.assertIsNone(tracker.parse_month("2026-13"))
+
+    def test_parse_date_valid(self):
+        """A well-formed YYYY-MM-DD should be accepted as-is."""
+        self.assertEqual(tracker.parse_date("2026-11-05"), "2026-11-05")
+
+    def test_parse_date_invalid(self):
+        """Text that isn't a real date should be rejected."""
+        self.assertIsNone(tracker.parse_date("not-a-date"))
+
+    def test_create_expense_with_explicit_date(self):
+        """A given date should be used instead of today's."""
+        expense = tracker.create_expense("Coffee", "food", 3.0, "2026-01-01")
+        self.assertEqual(expense["date"], "2026-01-01")
+
+    def test_create_expense_defaults_to_today(self):
+        """With no date given, today's date should be used."""
+        expense = tracker.create_expense("Coffee", "food", 3.0)
+        self.assertEqual(expense["date"], tracker.today_iso())
 
     def test_parse_delete_number_valid(self):
         """A number within range should be accepted."""
