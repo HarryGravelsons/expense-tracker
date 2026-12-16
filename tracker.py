@@ -1,7 +1,8 @@
+import os
 import sqlite3
 from datetime import date
 
-DB_FILENAME = "expenses.db"
+DB_FILENAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expenses.db")
 
 def get_connection():
     """Open a new connection to the SQLite database."""
