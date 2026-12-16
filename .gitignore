@@ -2,3 +2,4 @@ expenses.json
 expenses.db
 .venv
 __pycache__
+auth_config.py

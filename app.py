@@ -1,11 +1,44 @@
 import sys
 
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
 
+import auth
+import auth_config
 import tracker
 
 app = Flask(__name__)
-app.secret_key = "dev"  # only needed so flash() messages work; this app has no logins
+app.secret_key = auth_config.SECRET_KEY
+
+PAGES_WITHOUT_LOGIN = {"login", "static"}
+
+
+@app.before_request
+def require_login():
+    """Send the user to the login page if they haven't signed in yet."""
+    if not session.get("logged_in") and request.endpoint not in PAGES_WITHOUT_LOGIN:
+        return redirect(url_for("login"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """Show the login form and check the username and password that are submitted."""
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        correct_username = username == auth_config.USERNAME
+        correct_password = auth.verify_password(password, auth_config.PASSWORD_SALT, auth_config.PASSWORD_HASH)
+        if correct_username and correct_password:
+            session["logged_in"] = True
+            return redirect(url_for("index"))
+        flash("Incorrect username or password.")
+    return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    """Log the user out and send them back to the login page."""
+    session.pop("logged_in", None)
+    return redirect(url_for("login"))
 
 
 @app.route("/")
@@ -14,7 +47,7 @@ def index():
     total = tracker.calculate_total(expenses)
     breakdown = tracker.calculate_category_breakdown(expenses)
     return render_template(
-        "index.html", expenses=expenses, total=total, breakdown=breakdown
+        "index.html", expenses=expenses, total=total, breakdown=breakdown, username=auth_config.USERNAME
     )
 
 
